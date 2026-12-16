@@ -687,8 +687,14 @@ export class Visitor {
                         })
                     ),
                 });
-                // Preserve ordering semantics for downstream tensor-sequence adapters.
-                collection._meta.pythonCollectionKind = n.type;
+                // Keep the list/set distinction for in-process consumers while
+                // preserving the legacy serialized UAST metadata.
+                Object.defineProperty(collection._meta, 'pythonCollectionKind', {
+                    value: n.type,
+                    enumerable: false,
+                    writable: true,
+                    configurable: true,
+                });
                 return collection;
             }
             case 'dictionary':

@@ -12,6 +12,17 @@ before(async () => {
 });
 const body = (code: string): any[] => (parser.parse(code) as any).body;
 
+test('collection kinds are available in memory and preserve the legacy UAST JSON', () => {
+    const unit = parser.parse('a = [1]\nb = {1}\nc = {}\n') as any;
+    const [list, set, dict] = unit.body.map((statement: any) => statement.right);
+    assert.equal(list._meta.pythonCollectionKind, 'list');
+    assert.equal(set._meta.pythonCollectionKind, 'set');
+    assert.ok(!('pythonCollectionKind' in dict._meta));
+    for (const statement of JSON.parse(JSON.stringify(unit)).body) {
+        assert.ok(!('pythonCollectionKind' in statement.right._meta));
+    }
+});
+
 test('bare starred tuples preserve expressions and match parenthesized tuples', () => {
     const normalize = (value: any): any => {
         if (Array.isArray(value)) return value.map(normalize);
