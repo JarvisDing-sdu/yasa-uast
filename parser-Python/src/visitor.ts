@@ -678,8 +678,8 @@ export class Visitor {
             case 'list_pattern':
                 return this.make('TupleExpression', n, { elements: c.map((x) => this.visit(x)) });
             case 'list':
-            case 'set':
-                return this.make('ObjectExpression', n, {
+            case 'set': {
+                const collection = this.make('ObjectExpression', n, {
                     properties: c.map((x, i) =>
                         this.make('ObjectProperty', x, {
                             key: this.literal(i, 'number'),
@@ -687,6 +687,10 @@ export class Visitor {
                         })
                     ),
                 });
+                // Preserve ordering semantics for downstream tensor-sequence adapters.
+                collection._meta.pythonCollectionKind = n.type;
+                return collection;
+            }
             case 'dictionary':
                 return this.make('ObjectExpression', n, {
                     properties: c.map((x) =>
